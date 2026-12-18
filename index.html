@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sorteio da Rifa APM</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body {
+      font-family: 'Trebuchet MS', sans-serif;
+      background-color: #6a0d25;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      border: 5px solid gold;
+      border-radius: 15px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 20px gold;
+      display: block;
+      margin: auto;
+      max-width: 95%;
+    }
+    .tabela {
+      display: block;
+      border: 3px solid gold;
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow-x: auto;
+      margin-top: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 400px;
+    }
+    td {
+      border: 1px solid gold;
+      padding: 6px;
+      text-align: center;
+      color: #fff;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+    td.destacado {
+      background-color: gold;
+      color: #000;
+      font-weight: bold;
+      box-shadow: 0 0 10px #fff;
+    }
+    td.temp {
+      background-color: #ffcc00;
+      color: #000;
+      font-weight: bold;
+    }
+    h1 {
+      font-size: 24px;
+      text-shadow: 2px 2px 6px #000;
+      margin-bottom: 15px;
+    }
+    button {
+      background-color: gold;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin: 5px 0;
+      width: 100%;
+      max-width: 300px;
+    }
+    button:hover {
+      background-color: #ffcc00;
+      box-shadow: 0 0 10px #fff;
+    }
+    #resultado {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px #000;
+    }
+    .footer {
+      margin-top: 20px;
+      font-style: italic;
+      font-size: 14px;
+    }
+    #btnReplay {
+      background-color: transparent;
+      border: 1px solid gold;
+      color: gold;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0.7;
+      display: none;
+    }
+    #btnReplay:hover {
+      opacity: 1;
+      background-color: rgba(255,215,0,0.2);
+    }
+    #overlayMensagem {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.5);
+      font-size: 60px;
+      font-weight: bold;
+      text-shadow: 0 0 20px #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: scale(0.5);
+      transition: opacity 1.5s ease-in;
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      background-image: linear-gradient(45deg, gold, #fff, gold);
+    }
+    #overlayMensagem.mostrar {
+      opacity: 1;
+      animation: pulsar 1s infinite alternate, sair 1s ease-in-out 6s forwards;
+    }
+    @keyframes pulsar {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+    @keyframes sair {
+      from { opacity: 1; transform: translateY(0) scale(1.2); }
+      to { opacity: 0; transform: translateY(-100px) scale(0.8); }
+    }
+    @media (max-width: 600px) {
+      #overlayMensagem {
+        font-size: 28px;
+        text-shadow: 0 0 10px #fff;
+        padding: 10px;
+        line-height: 1.2;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- MENU DE CONFIGURAÇÃO -->
+<div class="container" id="menuConfig">
+  <h1>Configuração da Rifa</h1>
+  
+  <label for="tituloRifa">Título da Rifa:</label><br>
+  <input type="text" id="tituloRifa" placeholder="Ex: Dia das Mães"><br><br>
+
+  <label for="qtdNumeros">Quantidade de números (10 a 200):</label><br>
+  <input type="number" id="qtdNumeros" min="10" max="200" value="100"><br><br>
+
+  <label for="valorRifa">Valor da Rifa (R$):</label><br>
+  <input type="number" id="valorRifa" min="1" step="1" value="10"><br><br>
+
+  <label for="temaRifa">Tema visual:</label><br>
+  <select id="temaRifa" onchange="aplicarTema(this.value)">
+    <option value="carnaval">Carnaval</option>
+    <option value="pascoa">Páscoa</option>
+    <option value="maes">Dia das Mães</option>
+    <option value="pais">Dia dos Pais</option>
+    <option value="junina">Festa Junina</option>
+    <option value="independencia">Independência do Brasil</option>
+    <option value="criancas">Dia das Crianças</option>
+    <option value="natal">Natal</option>
+    <option value="anonovo">Ano Novo</option>
+    <option value="outros">Outros</option>
+  </select><br><br>
+
+  <!-- Campo extra só aparece se escolher "Outros" -->
+  <input type="text" id="temaPersonalizado" placeholder="Digite o nome do evento" style="display:none;"><br><br>
+
+  <button onclick="iniciarRifa()">Iniciar Rifa</button>
+</div>
+<!-- ÁREA PRINCIPAL DA RIFA (inicialmente oculta) -->
+<div class="container" id="areaRifa" style="display:none;">
+  <h1 id="tituloRifaExibido"></h1>
+  <p id="valorRifaExibido"></p>
+  <p id="temaRifaExibido"></p>
+  <p>Pix: em.sergiodias@praiagrande.sp.gov.br</p>
+
+  <button onclick="sortearNumero()">🎲 Sortear Número</button>
+
+  <p id="resultado"></p>
+
+  <button id="btnReplay" onclick="replayOverlay()">🔁 Repetir</button>
+  <button onclick="exportarPDF()">📄 Salvar Resultado</button>
+
+  <div class="footer">Participe e concorra! Boa sorte!</div>
+</div>
+
+<!-- TABELA DE NÚMEROS (inicialmente oculta) -->
+<div class="tabela" id="tabelaRifa" style="display:none;">
+  <h2>Números da Rifa</h2>
+  <table>
+    <tbody id="numeros"></tbody>
+  </table>
+</div>
+
+<!-- Sons e Overlay -->
+<audio id="somTrompeta" src="trompeta.mp3" preload="auto"></audio>
+<audio id="somAplauso" src="aplauso.mp3" preload="auto"></audio>
+<div id="overlayMensagem"></div>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+let sorteando = false;
+let ultimoNumero = null;
+let ganhadores = [];
+let qtdNumeros = 100; // valor padrão
+let valorRifa = 10.00; // valor padrão
+let temaSelecionado = "outros";
+
+function aplicarTema(tema) {
+  document.body.className = tema;
+  temaSelecionado = tema;
+  if (tema === "outros") {
+    document.getElementById("temaPersonalizado").style.display = "block";
+  } else {
+    document.getElementById("temaPersonalizado").style.display = "none";
+  }
+}
+
+function iniciarRifa() {
+  const titulo = document.getElementById("tituloRifa").value || "Minha Rifa";
+  qtdNumeros = parseInt(document.getElementById("qtdNumeros").value);
+  valorRifa = parseFloat(document.getElementById("valorRifa").value).toFixed(2);
+
+  // Tema
+  let temaTexto = "";
+  if (temaSelecionado === "outros") {
+    temaTexto = document.getElementById("temaPersonalizado").value || "Evento Especial";
+  } else {
+    const temaMap = {
+      carnaval: "Carnaval",
+      pascoa: "Páscoa",
+      maes: "Dia das Mães",
+      pais: "Dia dos Pais",
+      junina: "Festa Junina",
+      independencia: "Independência do Brasil",
+      criancas: "Dia das Crianças",
+      natal: "Natal",
+      anonovo: "Ano Novo"
+    };
+    temaTexto = temaMap[temaSelecionado] || "Evento";
+  }
+
+  // Atualiza título, valor e tema
+  document.getElementById("tituloRifaExibido").innerText = titulo;
+  document.getElementById("valorRifaExibido").innerText = "Valor da Rifa: R$ " + valorRifa;
+  document.getElementById("temaRifaExibido").innerText = "Tema: " + temaTexto;
+
+  // Gera tabela de números
+  const tabela = document.getElementById("numeros");
+  let html = "";
+  for (let i = 1; i <= qtdNumeros; i++) {
+    if (i % 10 === 1) html += "<tr>";
+    html += "<td id='num" + i + "'>" + i + "</td>";
+    if (i % 10 === 0) html += "</tr>";
+  }
+  tabela.innerHTML = html;
+
+  // Mostra área da rifa e tabela
+  document.getElementById("menuConfig").style.display = "none";
+  document.getElementById("areaRifa").style.display = "block";
+  document.getElementById("tabelaRifa").style.display = "block";
+}
+
+function sortearNumero() {
+  if (sorteando) return;
+  sorteando = true;
+
+  document.querySelectorAll("td.destacado").forEach(td => td.classList.remove("destacado"));
+
+  let contador = 0;
+
+  const intervalo = setInterval(() => {
+    const numeroTemp = Math.floor(Math.random() * qtdNumeros) + 1;
+
+    document.querySelectorAll("td.temp").forEach(td => td.classList.remove("temp"));
+    const celulaTemp = document.getElementById("num" + numeroTemp);
+    if (celulaTemp) celulaTemp.classList.add("temp");
+
+    contador++;
+
+    if (contador > 80) {
+      clearInterval(intervalo);
+
+      const numeroFinal = Math.floor(Math.random() * qtdNumeros) + 1;
+      ultimoNumero = numeroFinal;
+
+      document.getElementById("resultado").innerText = "Número sorteado: " + numeroFinal;
+      ganhadores.push({ numero: numeroFinal });
+
+      document.querySelectorAll("td.temp").forEach(td => td.classList.remove("temp"));
+      const celulaFinal = document.getElementById("num" + numeroFinal);
+      if (celulaFinal) celulaFinal.classList.add("destacado");
+
+      dispararConfete();
+      tocarSomDireto();
+      mostrarOverlay(numeroFinal);
+
+      document.getElementById("btnReplay").style.display = "inline-block";
+
+      sorteando = false;
+    }
+  }, 70);
+}
+
+function dispararConfete() {
+  const duration = 2000;
+  const end = Date.now() + duration;
+
+  (function frame() {
+    confetti({ particleCount: 10, angle: 60, spread: 55, origin: { x: 0 } });
+    confetti({ particleCount: 10, angle: 120, spread: 55, origin: { x: 1 } });
+
+    if (Date.now() < end) requestAnimationFrame(frame);
+  })();
+}
+
+function mostrarOverlay(numero) {
+  const overlay = document.getElementById("overlayMensagem");
+  overlay.innerText = "🎉 Número " + numero + " 🎉";
+  overlay.classList.add("mostrar");
+
+  setTimeout(() => {
+    overlay.classList.remove("mostrar");
+  }, 7000);
+}
+
+function replayOverlay() {
+  if (ultimoNumero !== null) {
+    dispararConfete();
+    tocarSomDireto();
+    mostrarOverlay(ultimoNumero);
+  }
+}
+
+function tocarSomDireto() {
+  const trompeta = document.getElementById("somTrompeta");
+  trompeta.currentTime = 0;
+  trompeta.play().catch(()=>{});
+
+  const aplauso = document.getElementById("somAplauso");
+  aplauso.currentTime = 0;
+  aplauso.play().catch(()=>{});
+}
+</script>
+<script>
+function exportarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const data = new Date().toLocaleString("pt-BR");
+
+  let y = 20;
+
+  const corPrimaria = [0, 0, 0];
+  const corSecundaria = [90, 90, 90];
+  const corLinha = [180, 180, 180];
+
+  // CABEÇALHO
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(12);
+  doc.setTextColor(...corPrimaria);
+  doc.text("E.M. Eng° Sérgio Dias de Freitas", 105, y, { align: "center" });
+
+  y += 6;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.text("Associação de Pais e Mestres - APM", 105, y, { align: "center" });
+
+  y += 10;
+
+  doc.setDrawColor(...corLinha);
+  doc.line(20, y, 190, y);
+
+  y += 10;
+
+  // TÍTULO
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(14);
+  doc.text("ATA DE SORTEIO DE RIFA", 105, y, { align: "center" });
+
+  y += 10;
+
+  // INTRO
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+
+  const textoIntro = `Aos ${data}, realizou-se o sorteio da rifa promovida pela Associação de Pais e Mestres (APM), conforme descrito abaixo:`;
+
+  const linhasIntro = doc.splitTextToSize(textoIntro, 170);
+  doc.text(linhasIntro, 20, y);
+
+  y += linhasIntro.length * 6 + 8;
+
+  // VALOR DA RIFA
+  doc.setFont("helvetica", "bold");
+  doc.text("Valor da Rifa: R$ " + valorRifa, 105, y, { align: "center" });
+
+  y += 8;
+
+  // TEMA DA RIFA
+  let temaTexto = "";
+  if (temaSelecionado === "outros") {
+    temaTexto = document.getElementById("temaPersonalizado").value || "Evento Especial";
+  } else {
+    const temaMap = {
+      carnaval: "Carnaval",
+      pascoa: "Páscoa",
+      maes: "Dia das Mães",
+      pais: "Dia dos Pais",
+      junina: "Festa Junina",
+      independencia: "Independência do Brasil",
+      criancas: "Dia das Crianças",
+      natal: "Natal",
+      anonovo: "Ano Novo"
+    };
+    temaTexto = temaMap[temaSelecionado] || "Evento";
+  }
+  doc.setFont("helvetica", "normal");
+  doc.text("Tema da Rifa: " + temaTexto, 105, y, { align: "center" });
+
+  y += 12;
+
+  // TABELA
+  doc.setFont("helvetica", "bold");
+  doc.text("Sorteio", 20, y);
+  doc.text("Número sorteado", 55, y);
+  doc.text("Ganhador", 120, y);
+
+  y += 4;
+
+  doc.setDrawColor(...corLinha);
+  doc.line(20, y, 190, y);
+
+  y += 6;
+
+  doc.setFont("helvetica", "normal");
+
+  ganhadores.forEach((g, index) => {
+    if (y > 260) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.text(String(index + 1), 20, y);
+    doc.text(String(g.numero), 65, y);
+
+    const nome = g.nome || "__________________";
+    const nomeQuebrado = doc.splitTextToSize(nome, 70);
+    doc.text(nomeQuebrado, 120, y);
+
+    y += nomeQuebrado.length * 6;
+
+    doc.setDrawColor(230);
+    doc.line(20, y, 190, y);
+
+    y += 4;
+  });
+
+  y += 10;
+
+  // ENCERRAMENTO
+  const encerramento = "Nada mais havendo a tratar, o presente documento foi gerado para registro oficial do sorteio.";
+  const linhasEnc = doc.splitTextToSize(encerramento, 170);
+  doc.text(linhasEnc, 20, y);
+
+  y += linhasEnc.length * 6 + 20;
+
+  // ASSINATURAS
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.8);
+
+  doc.line(30, y, 90, y);
+  doc.line(120, y, 180, y);
+
+  y += 5;
+
+  doc.setFontSize(10);
+  doc.text("Presidente da APM", 60, y, { align: "center" });
+  doc.text("Direção Escolar", 150, y, { align: "center" });
+
+  // RODAPÉ
+  doc.setFontSize(9);
+  doc.setTextColor(...corSecundaria);
+  doc.text(
+    "Documento gerado automaticamente pelo sistema de sorteio.",
+    105,
+    285,
+    { align: "center" }
+  );
+
+  doc.save("ata_sorteio_rifa.pdf");
+}
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js")
+      .then(() => console.log("Service Worker registrado com sucesso"))
+      .catch(error => console.log("Falha ao registrar Service Worker:", error));
+  }
+</script>
+
+</body>
+</html>
