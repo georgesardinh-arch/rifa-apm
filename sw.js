@@ -2,13 +2,19 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open("rifa-cache").then(cache => {
       return cache.addAll([
-        "/",
-        "/rifa.html",
-        "/manifest.json",
-        "/icon.png"
+        "./",
+        "./index.html",
+        "./manifest.json",
+        "./icon.png",
+        "./trompeta.mp3",
+        "./aplauso.mp3"
       ]);
     })
   );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener("fetch", event => {

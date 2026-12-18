@@ -1,7 +1,7 @@
 {
   "name": "Rifa APM Sérgio Dias",
   "short_name": "Rifa",
-  "start_url": "rifa.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#6a0d25",
   "theme_color": "#6a0d25",
