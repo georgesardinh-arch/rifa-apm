@@ -1,6 +1,6 @@
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open("rifa-cache").then(cache => {
+    caches.open("rifa-cache-v2").then(cache => {
       return cache.addAll([
         "./",
         "./index.html",
